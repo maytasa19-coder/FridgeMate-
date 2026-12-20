@@ -18,6 +18,7 @@ import {
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('home');
+  const [isLoggedIn, setIsLoggedIn] = useState(true);
   const [inventory, setInventory] = useState(initialInventory);
   const [shoppingCategories, setShoppingCategories] = useState(initialShoppingCategories);
   const [preferences, setPreferences] = useState({
@@ -115,15 +116,26 @@ export default function App() {
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-800">
       <Navbar
         activeTab={activeTab}
-        onTabChange={setActiveTab}
+        onTabChange={(tab) => { if (isLoggedIn) setActiveTab(tab); }}
         shoppingListCount={totalShoppingCount}
-        householdName={initialUser.householdName}
+        isLoggedIn={isLoggedIn}
+        onAuthToggle={() => {
+          setIsLoggedIn((previous) => !previous);
+          setActiveTab('home');
+        }}
         user={initialUser}
       />
 
       <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 flex-grow">
         <main className="w-full space-y-8">
-          {activeTab === 'home' && (
+          {!isLoggedIn && (
+            <section className="bg-white rounded-3xl border border-slate-200 p-8 text-center space-y-4">
+              <h2 className="text-2xl font-bold">ברוכים הבאים ל-FridgeMate</h2>
+              <p className="text-slate-500">התחברו כדי להיכנס לאזור האישי.</p>
+              <button type="button" onClick={() => setIsLoggedIn(true)} className="bg-[#8DB654] text-white font-bold px-6 py-3 rounded-xl">התחברות</button>
+            </section>
+          )}
+          {isLoggedIn && activeTab === 'home' && (
             <HomeView
               user={initialUser}
               stats={initialStats}
@@ -138,7 +150,7 @@ export default function App() {
             />
           )}
 
-          {activeTab === 'pantry' && (
+          {isLoggedIn && activeTab === 'pantry' && (
             <InventoryView
               items={inventory}
               onAdjustQuantity={handleAdjustQuantity}
@@ -148,14 +160,14 @@ export default function App() {
             />
           )}
 
-          {activeTab === 'recipes' && (
+          {isLoggedIn && activeTab === 'recipes' && (
             <RecipeMatchView
               recipes={initialRecipes}
               onAddMissingToCart={handleAddMissingFromRecipe}
             />
           )}
 
-          {activeTab === 'cart' && (
+          {isLoggedIn && activeTab === 'cart' && (
             <ShoppingListView
               categories={shoppingCategories}
               totalCount={totalShoppingCount}
@@ -168,7 +180,7 @@ export default function App() {
             />
           )}
 
-          {activeTab === 'comparison' && (
+          {isLoggedIn && activeTab === 'comparison' && (
             <PriceComparisonView
               stores={initialStores}
               totalCount={totalShoppingCount}
